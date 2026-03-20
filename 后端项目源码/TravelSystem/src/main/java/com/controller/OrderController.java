@@ -3,8 +3,10 @@ package com.controller;
 import com.entity.vo.PaginationResultVO;
 import com.entity.vo.ResultVO;
 import com.entity.po.Order;
+import com.entity.po.Ticket;
 import com.entity.query.OrderQuery;
 import com.service.OrderService;
+import com.service.TicketService;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +27,9 @@ public class OrderController {
 
     @Autowired
     private OrderService orderService;
+
+    @Autowired
+    private TicketService ticketService;
 
 
 	@PostMapping("/list")
@@ -136,14 +141,34 @@ public class OrderController {
 				return ResultVO.err(400, "只有已支付的订单才能发货");
 			}
 
+			// 扣减门票库存
+			Long ticketId = order.getTicketId();
+			Integer quantity = order.getQuantity();
+			if (ticketId != null && quantity != null && quantity > 0) {
+				Ticket ticket = ticketService.findById(ticketId);
+				if (ticket != null) {
+					Integer currentStock = ticket.getStock();
+					if (currentStock == null || currentStock < quantity) {
+						return ResultVO.err(400, "门票库存不足，无法发货");
+					}
+					// 更新库存
+					ticket.setStock(currentStock - quantity);
+					ticket.setUpdatedAt(new Date());
+					Long updateResult = ticketService.updateById(ticket, ticketId);
+					if (updateResult <= 0) {
+						return ResultVO.err(500, "更新门票库存失败");
+					}
+				} else {
+					return ResultVO.err(404, "关联的门票不存在");
+				}
+			}
+
 			// 更新订单状态为已发货
 			order.setStatus("DELIVERED");
 			order.setUpdatedAt(new Date());
 
-			// 如果有发货备注，可以存储到remark字段）
-            order.setRemark(o.getRemark()); // 如果需要
-
-            service.updateById(order, id);
+			// 如果有发货备注，可以存储到remark字段
+            order.setRemark(o.getRemark());
 
 			Long result = service.updateById(order, id);
 			if (result > 0) {

@@ -40,8 +40,14 @@ public class AttractionServiceImpl implements AttractionService {
 	@Override
 	public PaginationResultVO<Attraction> findListByPage(AttractionQuery param){
 		// 参数校验
-		if (param == null || param.getCurrentPage() <= 0 || param.getPageSize() <= 0) {
-			throw new IllegalArgumentException("分页参数无效：currentPage 和 pageSize 必须大于 0");
+		if (param == null) {
+			throw new IllegalArgumentException("分页参数无效：param 不能为 null");
+		}
+		if (param.getCurrentPage() == null || param.getCurrentPage() <= 0) {
+			param.setCurrentPage(1);
+		}
+		if (param.getPageSize() == null || param.getPageSize() <= 0) {
+			param.setPageSize(10);
 		}
 		PaginationResultVO<Attraction> page = new PaginationResultVO<>();
 		try {
@@ -50,9 +56,14 @@ public class AttractionServiceImpl implements AttractionService {
 			if (total == null) {
 				total = 0L;
 			}
-			// 创建分页对象
+			// 创建分页对象 - 确保使用传入的pageSize而不是默认值
 			if(param.getSimplePage() == null) {
-				SimplePage<Attraction> sPage = new SimplePage<>(param.getCurrentPage(), param.getPageSize(), total);
+				// 直接使用参数中的pageSize，不使用枚举默认值
+				SimplePage<Attraction> sPage = new SimplePage<>(
+					param.getCurrentPage(), 
+					param.getPageSize(),  // 使用传入的pageSize
+					total
+				);
 				param.setSimplePage(sPage);
 			}
 			// 设置分页结果
@@ -63,6 +74,7 @@ public class AttractionServiceImpl implements AttractionService {
 			page.setList(attractionMapper.selectByParams(param));
 		} catch (Exception e) {
 			System.out.println("分页查询失败");
+			e.printStackTrace();
 			return new PaginationResultVO<>();
 		}
 		return page;

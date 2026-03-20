@@ -1,5 +1,6 @@
 package com.controller;
 
+import com.entity.vo.PaginationResultVO;
 import com.entity.vo.ResultVO;
 import com.entity.po.Attraction;
 import com.entity.query.AttractionQuery;
@@ -20,8 +21,20 @@ public class AttractionController {
 
 	@PostMapping("/list")
 	public ResultVO list(@RequestBody AttractionQuery param) {
-
         return ResultVO.ok(service.findListByParam(param));
+	}
+
+	@PostMapping("/page")
+	public ResultVO page(@RequestBody AttractionQuery param) {
+		// 参数校验
+		if (param.getCurrentPage() == null || param.getCurrentPage() <= 0) {
+			param.setCurrentPage(1);
+		}
+		if (param.getPageSize() == null || param.getPageSize() <= 0) {
+			param.setPageSize(10);
+		}
+		PaginationResultVO<Attraction> pageResult = service.findListByPage(param);
+		return ResultVO.ok(pageResult);
 	}
 
 	@PostMapping
