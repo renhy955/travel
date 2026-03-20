@@ -387,7 +387,7 @@ export default {
       // 分页参数
       pageParam: {
         currentPage: 1,
-        pageSize: 8,
+        pageSize: 10,
         total: 0
       },
       

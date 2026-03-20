@@ -110,11 +110,22 @@ public class TicketServiceImpl implements TicketService {
 	public Long deleteById(Long id){
 		return ticketMapper.deleteById(id);
 	}
-	/** 
+	/**
 	 * 根据attractionId删除
 	 */
 	@Override
 	public Long deleteByAttractionId(Long attractionId){
 		return ticketMapper.deleteByAttractionId(attractionId);
+	}
+
+	/**
+	 * 扣减库存
+	 * @param ticketId 门票ID
+	 * @param quantity 扣减数量
+	 * @return 影响的行数
+	 */
+	@Override
+	public Long decreaseStock(Long ticketId, Integer quantity){
+		return ticketMapper.decreaseStock(ticketId, quantity);
 	}
 }
