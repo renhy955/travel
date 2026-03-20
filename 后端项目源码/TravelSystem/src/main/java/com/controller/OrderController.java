@@ -5,6 +5,7 @@ import com.entity.vo.ResultVO;
 import com.entity.po.Order;
 import com.entity.query.OrderQuery;
 import com.service.OrderService;
+import com.service.TicketService;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +26,9 @@ public class OrderController {
 
     @Autowired
     private OrderService orderService;
+
+    @Autowired
+    private TicketService ticketService;
 
 
 	@PostMapping("/list")
@@ -134,6 +138,12 @@ public class OrderController {
 			// 检查订单状态，只有已支付的订单才能发货
 			if (!"PAID".equals(order.getStatus())) {
 				return ResultVO.err(400, "只有已支付的订单才能发货");
+			}
+
+			// 扣减门票库存
+			Long stockResult = ticketService.decreaseStock(order.getTicketId(), order.getQuantity());
+			if (stockResult == null || stockResult <= 0) {
+				return ResultVO.err(400, "门票库存不足，发货失败");
 			}
 
 			// 更新订单状态为已发货

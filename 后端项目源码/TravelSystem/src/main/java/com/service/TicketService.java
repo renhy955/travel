@@ -51,8 +51,16 @@ public interface TicketService {
 	 */
 	Long deleteById(Long id);
 
-	/** 
+	/**
 	 * 根据attractionId删除
 	 */
 	Long deleteByAttractionId(Long attractionId);
+
+	/**
+	 * 扣减库存
+	 * @param ticketId 门票ID
+	 * @param quantity 扣减数量
+	 * @return 影响的行数
+	 */
+	Long decreaseStock(Long ticketId, Integer quantity);
 }

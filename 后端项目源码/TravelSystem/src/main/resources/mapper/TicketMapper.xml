@@ -464,4 +464,13 @@
 			LIMIT #{offset}, #{limit}
 		</if>
 	</select>
+
+	<!-- 扣减库存 -->
+	<update id="decreaseStock">
+		UPDATE t_ticket
+		SET stock = stock - #{quantity},
+		    updated_at = NOW()
+		WHERE id = #{ticketId}
+		  AND stock >= #{quantity}
+	</update>
 </mapper>
