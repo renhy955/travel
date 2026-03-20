@@ -38,7 +38,8 @@ public class SimplePage<T> {
      */
     public SimplePage(Integer currentPage, Integer pageSize, Long totalRecords) {
         this.currentPage = (currentPage == null || currentPage < 1) ? 1 : currentPage;
-        this.pageSize = (pageSize == null || pageSize < 1) ? PageSize.SIZE10.getValue() : pageSize;
+        // 直接使用传入的pageSize值，不做枚举转换，确保前端传入的pageSize生效
+        this.pageSize = (pageSize == null || pageSize < 1) ? 10 : pageSize;
         this.totalRecords = (totalRecords == null || totalRecords < 0) ? 0 : totalRecords;
         computeInternal();
     }

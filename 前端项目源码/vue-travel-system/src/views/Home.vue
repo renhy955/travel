@@ -387,7 +387,7 @@ export default {
       // 分页参数
       pageParam: {
         currentPage: 1,
-        pageSize: 8,
+        pageSize: 10,
         total: 0
       },
       
@@ -511,7 +511,7 @@ export default {
         
         // 景点名称使用 nameFuzzy 进行模糊查询
         if (this.searchForm.name && this.searchForm.name.trim()) {
-          queryParams.nameFuzzy = this.searchForm.name.trim()  // 改为 nameFuzzy
+          queryParams.nameFuzzy = this.searchForm.name.trim()
         }
         
         // 省份和城市使用精确查询
@@ -531,6 +531,7 @@ export default {
         console.log('API响应:', response)
         
         if (response && response.data && response.data.success && response.data.code === 200) {
+          // 前端分页 - 获取全部数据后由前端分页
           this.attractionList = response.data.data || []
           this.pageParam.total = this.attractionList.length
           
